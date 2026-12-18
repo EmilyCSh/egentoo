@@ -15,3 +15,7 @@ sys-libs/musl::gentoo
 >=llvm-core/clang-24
 <llvm-core/lld-23
 >=llvm-core/lld-24
+
+# OpenJDK bootstrap
+-dev-java/openjdk-bin
+dev-java/openjdk-bin:8
