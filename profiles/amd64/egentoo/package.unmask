@@ -1,0 +1,8 @@
+# Copyright 2026 Emily <info@emy.sh>
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Unmask packages masked by upstream ::gentoo or parent profiles.
+
+app-admin/bitwarden-desktop-bin
+app-office/libreoffice-bin
+net-im/slack

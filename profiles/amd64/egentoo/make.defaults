@@ -1,0 +1,15 @@
+# Copyright 2026 Emily <info@emy.sh>
+# SPDX-License-Identifier: GPL-2.0-only
+
+# Enable experimental/testing (~amd64) packages across both ::gentoo and ::egentoo.
+ACCEPT_KEYWORDS="~amd64"
+
+# Source-only profile: do not pull binary packages by default.
+FEATURES="-getbinpkg"
+
+# Pure LLVM toolchain defaults
+USE="default-compiler-clang default-compiler-rt default-libcxx default-lld openmp"
+LDFLAGS="${LDFLAGS} -fuse-ld=lld"
+
+# Lock LLVM_SLOT to 23
+LLVM_SLOT="23"

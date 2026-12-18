@@ -1,0 +1,7 @@
+--- a/src/xt.c	2026-12-07 23:19:51.104844685 +0100
++++ b/src/xt.c	2026-12-07 23:19:56.141690148 +0100
+@@ -1,3 +1,4 @@
++#include <netinet/if_ether.h>
+ /*
+  * Copyright (c) 2013-2015 Pablo Neira Ayuso <pablo@netfilter.org>
+  * Copyright (c) 2015 Arturo Borrero Gonzalez <arturo@debian.org>

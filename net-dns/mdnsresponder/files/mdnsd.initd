@@ -1,0 +1,16 @@
+#!/sbin/openrc-run
+# Copyright 1999-2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+description="Multicast DNS / DNS Service Discovery daemon"
+
+command="/usr/sbin/mdnsd"
+command_args="-foreground ${MDNSD_OPTS}"
+command_background=true
+pidfile="/run/${RC_SVCNAME}.pid"
+
+depend() {
+	need net
+	use logger
+	provide mdns
+}

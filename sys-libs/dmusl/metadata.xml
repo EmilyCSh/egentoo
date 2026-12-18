@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>info@emy.sh</email>
+		<name>Emily</name>
+	</maintainer>
+	<use>
+		<flag name="crypt">Provide crypt(3) implementation instead of external <pkg>sys-libs/libxcrypt</pkg></flag>
+		<flag name="error">Build GNU error(3) / error_at_line(3) compatibility functions</flag>
+		<flag name="fts">Build BSD fts(3) file tree traversal functions</flag>
+		<flag name="gcompat">Build embedded gcompat glibc compatibility layer with libucontext</flag>
+		<flag name="headers-only">Install only C library headers (for cross-compilation bootstrap)</flag>
+		<flag name="libxcrypt">Build with embedded libxcrypt inside musl libc</flag>
+		<flag name="mdnsresponder">Resolve mDNS names through the <pkg>net-dns/mdnsresponder</pkg> daemon</flag>
+		<flag name="mimalloc">Use mimalloc instead of mallocng as the default allocator</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">EmilyCSh/dmusl</remote-id>
+	</upstream>
+</pkgmetadata>

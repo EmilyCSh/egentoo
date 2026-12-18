@@ -1,0 +1,8 @@
+# Copyright 2026 Emily <info@emy.sh>
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Packages assumed to be provided externally
+#
+# Format: category/package-version
+# Example:
+# sys-devel/gcc-14.2.0
