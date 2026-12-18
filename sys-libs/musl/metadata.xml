@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>info@emy.sh</email>
+		<name>Emily</name>
+	</maintainer>
+	<use>
+		<flag name="crypt">Pass through crypt USE flag to <pkg>sys-libs/dmusl</pkg></flag>
+		<flag name="headers-only">Pass through headers-only USE flag to <pkg>sys-libs/dmusl</pkg></flag>
+	</use>
+	<upstream>
+		<remote-id type="github">EmilyCSh/dmusl</remote-id>
+	</upstream>
+</pkgmetadata>

@@ -1,0 +1,11 @@
+--- a/utils/nfsdctl/nfsdctl.c	2026-12-14 12:43:33.851123843 +0100
++++ b/utils/nfsdctl/nfsdctl.c	2026-12-14 12:43:33.861503527 +0100
+@@ -574,6 +574,8 @@
+ 
+ 		if (nla_type(attr) == CTRL_ATTR_POLICY) {
+ 			nla_for_each_nested(a, attr, i) {
++				if (nla_type(a) != 0)
++					continue;
+ 				nla_for_each_nested(b, a, j) {
+ 					int idx = nla_type(b);
+ 

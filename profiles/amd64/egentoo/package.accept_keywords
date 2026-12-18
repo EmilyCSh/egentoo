@@ -1,0 +1,8 @@
+# Copyright 2026 Emily <info@emy.sh>
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Per-package keyword overrides on top of ACCEPT_KEYWORDS="~amd64".
+#
+# Examples:
+# =category/package-9999::egentoo **
+# category/package::gentoo **

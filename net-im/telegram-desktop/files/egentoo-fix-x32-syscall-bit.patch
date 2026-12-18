@@ -1,0 +1,15 @@
+--- a/Telegram/SourceFiles/platform/linux/widget_lockdown_linux.cpp
++++ b/Telegram/SourceFiles/platform/linux/widget_lockdown_linux.cpp
+@@ -364,10 +364,10 @@
+ 	filter.jump(BPF_JMP | BPF_JEQ | BPF_K, kArchitecture, 1, 0);
+ 	filter.stmt(BPF_RET | BPF_K, SECCOMP_RET_KILL_PROCESS);
+ 	filter.stmt(BPF_LD | BPF_W | BPF_ABS, offsetof(seccomp_data, nr));
+-#if defined __x86_64__
++#if defined __x86_64__ && defined __X32_SYSCALL_BIT
+ 	filter.jump(BPF_JMP | BPF_JGE | BPF_K, __X32_SYSCALL_BIT, 0, 1);
+ 	filter.stmt(BPF_RET | BPF_K, SECCOMP_RET_KILL_PROCESS);
+-#endif // __x86_64__
++#endif // __x86_64__ && __X32_SYSCALL_BIT
+ 
+ 	filter.allow(kChannelCalls);
+ 	filter.allowUnaddressed(__NR_recvfrom, kReceiveFlags, kNotImplemented);

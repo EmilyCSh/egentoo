@@ -1,0 +1,7 @@
+# Copyright 2026 Emily <info@emy.sh>
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Default USE flags for packages on the egentoo profile.
+#
+# Example:
+# category/package flag -otherflag

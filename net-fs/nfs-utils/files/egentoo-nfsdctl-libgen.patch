@@ -1,0 +1,10 @@
+--- a/utils/nfsdctl/nfsdctl.c.orig	2026-12-14 12:26:27.058302845 +0100
++++ b/utils/nfsdctl/nfsdctl.c	2026-12-14 12:26:27.061636146 +0100
+@@ -1,6 +1,7 @@
+ #define _GNU_SOURCE 1
+ 
+ #ifdef HAVE_CONFIG_H
++#include <libgen.h>
+ #include <config.h>
+ #endif
+ 

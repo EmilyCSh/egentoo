@@ -1,0 +1,5 @@
+# Copyright 2026 Emily <info@emy.sh>
+# SPDX-License-Identifier: GPL-2.0-only
+#
+
+*sys-libs/dmusl

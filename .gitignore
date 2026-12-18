@@ -1,0 +1,10 @@
+# Portage metadata cache (regenerated locally on sync)
+/metadata/md5-cache/
+
+# Editor and patch backup files
+*~
+*.swp
+*.swo
+*.orig
+*.rej
+.DS_Store

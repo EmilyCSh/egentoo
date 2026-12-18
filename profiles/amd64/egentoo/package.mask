@@ -1,0 +1,17 @@
+# Copyright 2026 Emily <info@emy.sh>
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Mask packages incompatible with a pure musl/LLVM or negate masks
+# inherited from parent profiles with a leading '-'.
+
+sys-devel/gcc
+sys-libs/glibc
+sys-libs/musl::gentoo
+
+# Lock LLVM toolchain to slot 23.
+<llvm-core/llvm-23
+>=llvm-core/llvm-24
+<llvm-core/clang-23
+>=llvm-core/clang-24
+<llvm-core/lld-23
+>=llvm-core/lld-24
