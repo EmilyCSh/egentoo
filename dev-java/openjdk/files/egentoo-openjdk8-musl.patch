@@ -1,0 +1,178 @@
+--- a/hotspot/src/os/linux/vm/jvm_linux.cpp
++++ b/hotspot/src/os/linux/vm/jvm_linux.cpp
+@@ -154,7 +154,9 @@ struct siglabel siglabels[] = {
+ #ifdef SIGSTKFLT
+   "STKFLT",     SIGSTKFLT,      /* Stack fault.  */
+ #endif
++#ifdef SIGCLD
+   "CLD",        SIGCLD,         /* Same as SIGCHLD (System V).  */
++#endif
+   "CHLD",       SIGCHLD,        /* Child status has changed (POSIX).  */
+   "CONT",       SIGCONT,        /* Continue (POSIX).  */
+   "STOP",       SIGSTOP,        /* Stop, unblockable (POSIX).  */
+--- a/hotspot/src/os/linux/vm/os_linux.cpp
++++ b/hotspot/src/os/linux/vm/os_linux.cpp
+@@ -96,7 +96,9 @@
+ # include <string.h>
+ # include <syscall.h>
+ # include <sys/sysinfo.h>
++#ifdef __GLIBC__
+ # include <gnu/libc-version.h>
++#endif
+ # include <sys/ipc.h>
+ # include <sys/shm.h>
+ # include <link.h>
+@@ -596,6 +598,7 @@ void os::Linux::libpthread_init() {
+ # define _CS_GNU_LIBPTHREAD_VERSION 3
+ # endif
+ 
++#ifdef __GLIBC__
+   size_t n = confstr(_CS_GNU_LIBC_VERSION, NULL, 0);
+   if (n > 0) {
+      char *str = (char *)malloc(n, mtInternal);
+@@ -641,6 +644,12 @@ void os::Linux::libpthread_init() {
+   if (os::Linux::is_NPTL() || os::Linux::supports_variable_stack_size()) {
+      os::Linux::set_is_floating_stack();
+   }
++#else
++  os::Linux::set_glibc_version("musl");
++  os::Linux::set_libpthread_version("NPTL");
++  os::Linux::set_is_NPTL();
++  os::Linux::set_is_floating_stack();
++#endif
+ }
+ 
+ /////////////////////////////////////////////////////////////////////////////
+@@ -3015,17 +3024,25 @@ extern "C" JNIEXPORT int fork1() { return fork(); }
+ // Handle request to load libnuma symbol version 1.1 (API v1). If it fails
+ // load symbol from base version instead.
+ void* os::Linux::libnuma_dlsym(void* handle, const char *name) {
++#ifdef __GLIBC__
+   void *f = dlvsym(handle, name, "libnuma_1.1");
+   if (f == NULL) {
+     f = dlsym(handle, name);
+   }
+   return f;
++#else
++  return dlsym(handle, name);
++#endif
+ }
+ 
+ // Handle request to load libnuma symbol version 1.2 (API v2) only.
+ // Return NULL if the symbol is not defined in this particular version.
+ void* os::Linux::libnuma_v2_dlsym(void* handle, const char* name) {
++#ifdef __GLIBC__
+   return dlvsym(handle, name, "libnuma_1.2");
++#else
++  return NULL;
++#endif
+ }
+ 
+ bool os::Linux::libnuma_init() {
+--- a/hotspot/src/os_cpu/linux_x86/vm/os_linux_x86.cpp
++++ b/hotspot/src/os_cpu/linux_x86/vm/os_linux_x86.cpp
+@@ -72,7 +72,9 @@
+ # include <pwd.h>
+ # include <poll.h>
+ # include <ucontext.h>
++#ifndef AMD64
+ # include <fpu_control.h>
++#endif
+ 
+ #ifdef AMD64
+ #define REG_SP REG_RSP
+--- a/hotspot/src/cpu/x86/vm/interp_masm_x86_64.cpp
++++ b/hotspot/src/cpu/x86/vm/interp_masm_x86_64.cpp
+@@ -650,7 +650,7 @@ void InterpreterMacroAssembler::unlock_object(Register lock_reg) {
+ 
+     bind(loop);
+     // check if current entry is used
+-    cmpptr(Address(c_rarg1, BasicObjectLock::obj_offset_in_bytes()), (int32_t) NULL);
++    cmpptr(Address(c_rarg1, BasicObjectLock::obj_offset_in_bytes()), (int32_t) NULL_WORD);
+     jcc(Assembler::notEqual, exception);
+ 
+     addptr(c_rarg1, entry_size); // otherwise advance to next entry
+--- a/hotspot/src/cpu/x86/vm/interpreterRT_x86_64.cpp
++++ b/hotspot/src/cpu/x86/vm/interpreterRT_x86_64.cpp
+@@ -428,10 +428,10 @@ class SlowSignatureHandler
+     _from -= Interpreter::stackElementSize;
+ 
+     if (_num_int_args < Argument::n_int_register_parameters_c-1) {
+-      *_int_args++ = (*from_addr == 0) ? NULL : (intptr_t)from_addr;
++      *_int_args++ = (*from_addr == 0) ? NULL_WORD : (intptr_t)from_addr;
+       _num_int_args++;
+     } else {
+-      *_to++ = (*from_addr == 0) ? NULL : (intptr_t) from_addr;
++      *_to++ = (*from_addr == 0) ? NULL_WORD : (intptr_t) from_addr;
+     }
+   }
+ 
+--- a/hotspot/src/cpu/x86/vm/stubGenerator_x86_64.cpp
++++ b/hotspot/src/cpu/x86/vm/stubGenerator_x86_64.cpp
+@@ -489,7 +489,7 @@ class StubGenerator: public StubCodeGenerator {
+     // make sure this code is only executed if there is a pending exception
+     {
+       Label L;
+-      __ cmpptr(Address(r15_thread, Thread::pending_exception_offset()), (int32_t) NULL);
++      __ cmpptr(Address(r15_thread, Thread::pending_exception_offset()), (int32_t) NULL_WORD);
+       __ jcc(Assembler::notEqual, L);
+       __ stop("StubRoutines::forward exception: no pending exception (1)");
+       __ bind(L);
+--- a/jdk/src/solaris/native/java/net/linux_close.c
++++ b/jdk/src/solaris/native/java/net/linux_close.c
+@@ -59,7 +59,7 @@ typedef struct {
+ /*
+  * Signal to unblock thread
+  */
+-static int sigWakeup = (__SIGRTMAX - 2);
++static int sigWakeup;
+ 
+ /*
+  * fdTable holds one entry per file descriptor, up to a certain
+@@ -108,6 +108,12 @@ static void __attribute((constructor)) init() {
+     struct sigaction sa;
+     int i = 0;
+ 
++#ifdef __SIGRTMAX
++    sigWakeup = (__SIGRTMAX - 2);
++#else
++    sigWakeup = (SIGRTMAX - 2);
++#endif
++
+     /* Determine the maximum number of possible file descriptors. */
+     if (-1 == getrlimit(RLIMIT_NOFILE, &nbr_files)) {
+         fprintf(stderr, "library initialization failed - "
+--- a/jdk/src/solaris/native/sun/nio/ch/NativeThread.c
++++ b/jdk/src/solaris/native/sun/nio/ch/NativeThread.c
+@@ -36,7 +36,11 @@
+   #include <pthread.h>
+   #include <sys/signal.h>
+   /* Also defined in net/linux_close.c */
++  #ifdef __SIGRTMAX
+   #define INTERRUPT_SIGNAL (__SIGRTMAX - 2)
++  #else
++  #define INTERRUPT_SIGNAL (SIGRTMAX - 2)
++  #endif
+ #elif __solaris__
+   #include <thread.h>
+   #include <signal.h>
+--- a/jdk/src/solaris/native/sun/xawt/XToolkit.c
++++ b/jdk/src/solaris/native/sun/xawt/XToolkit.c
+@@ -27,7 +27,7 @@
+ #include <X11/Xutil.h>
+ #include <X11/Xos.h>
+ #include <X11/Xatom.h>
+-#ifdef __linux__
++#if defined(__linux__) && defined(__GLIBC__)
+ #include <execinfo.h>
+ #endif
+ 
+@@ -796,7 +796,7 @@ JNIEXPORT jboolean JNICALL Java_sun_awt_X11_XToolkit_isTraySupported
+     return ret;
+ }
+ 
+-#ifdef __linux__
++#if defined(__linux__) && defined(__GLIBC__)
+ void print_stack(void)
+ {
+   void *array[10];

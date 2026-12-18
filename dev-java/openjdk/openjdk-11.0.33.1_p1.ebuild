@@ -185,8 +185,6 @@ src_configure() {
 
 	tc-is-gcc && append-cflags -std=gnu17
 
-	# OpenJDK 11 only enables -fno-delete-null-pointer-checks for GCC; Clang also
-	# assumes `this` is non-null and miscompiles markOop checks (ObjectSynchronizer::inflate).
 	tc-is-clang && append-flags -fno-delete-null-pointer-checks
 
 	# Enabling full docs appears to break doc building. If not
