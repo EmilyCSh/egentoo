@@ -1,0 +1,15 @@
+--- a/src/kernel.c
++++ b/src/kernel.c
+@@ -370,11 +370,11 @@
+ static void self_syscall_enabled_init_once(void)
+ {
+-	__u32 total_size = sizeof(struct lsm_ctx) + 8;
+ 	union {
+ 		struct lsm_ctx ctx_buff;
+-		char buff[total_size]; /* force allocate trailing space */
++		char buff[sizeof(struct lsm_ctx) + 8]; /* force allocate trailing space */
+ 	} buff;
++	__u32 total_size = sizeof(buff);
+ 	struct lsm_ctx *ctx = &buff.ctx_buff;
+ 
+ 	ctx->id = LSM_ID_APPARMOR;

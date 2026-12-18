@@ -1,0 +1,10 @@
+--- a/launcher/FastFileIconProvider.cpp
++++ b/launcher/FastFileIconProvider.cpp
+@@ -20,6 +20,7 @@
+ 
+ #include <QApplication>
+ #include <QStyle>
++#include <QFileInfo>
+ 
+ QIcon FastFileIconProvider::icon(const QFileInfo& info) const
+ {
