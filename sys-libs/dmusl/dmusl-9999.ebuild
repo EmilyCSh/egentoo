@@ -14,7 +14,7 @@ EGIT_SUBMODULES=( libxcrypt mimalloc mDNSResponder gcompat libucontext )
 if [[ ${PV} == 9999 ]] ; then
 	EGIT_BRANCH="master"
 else
-	EGIT_COMMIT="4afb442d2684c38cb71f314459ff1ef331de1952"
+	EGIT_COMMIT="586cadacb2a96766008a53b477de8d6fc9f038b5"
 	KEYWORDS="-* ~amd64"
 fi
 
