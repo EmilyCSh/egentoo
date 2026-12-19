@@ -1,0 +1,16 @@
+Retry poll() on EINTR in ClipboardThread::run()
+
+--- a/src/systemclipboard/waylandclipboard.cpp
++++ b/src/systemclipboard/waylandclipboard.cpp
+@@ -557,7 +557,10 @@
+             struct pollfd pfd[1];
+             pfd[0].fd = wl_display_get_fd(m_display);
+             pfd[0].events = POLLIN;
+-            int pollRet = poll(pfd, 1, -1);
++            int pollRet;
++            do {
++                pollRet = poll(pfd, 1, -1);
++            } while (pollRet < 0 && errno == EINTR && !isInterruptionRequested());
+             if (pollRet < 0 && errno != EPIPE) {
+                 wl_display_cancel_read(m_display);
+                 break;
