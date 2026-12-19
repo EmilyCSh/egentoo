@@ -4,5 +4,8 @@
 # Unmask packages masked by upstream ::gentoo or parent profiles.
 
 app-admin/bitwarden-desktop-bin
+app-admin/winbox
+app-editors/vscode
+app-editors/vscodium
 app-office/libreoffice-bin
 net-im/slack
