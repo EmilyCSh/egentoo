@@ -44,3 +44,21 @@ The `egentoo:amd64/egentoo` profile replaces upstream `sys-libs/musl::gentoo` wi
    emerge -auDNv @world
    emerge --depclean -a
    ```
+
+### Checking for newer upstream `::gentoo` packages (development only)
+
+[scripts/check-gentoo-updates.py](./scripts/check-gentoo-updates.py) checks whether `::gentoo` has any visible package versions newer than `::egentoo` and exits with a non-zero status if so.
+
+To run it automatically on every `sudo emaint --auto sync` and make the sync fail when `::egentoo` is behind, install it as a Portage `postsync.d` hook from the repository root:
+
+```sh
+sudo install -d -m 755 /etc/portage/postsync.d
+sudo cp scripts/check-gentoo-updates.py /etc/portage/postsync.d/90-egentoo-check-updates
+```
+
+You can also run it manually at any time:
+
+```sh
+./scripts/check-gentoo-updates.py
+```
+
