@@ -1,0 +1,95 @@
+diff --git a/sound/soc/codecs/tas2783-sdw.c b/sound/soc/codecs/tas2783-sdw.c
+--- a/sound/soc/codecs/tas2783-sdw.c
++++ b/sound/soc/codecs/tas2783-sdw.c
+@@ -1469,7 +1469,15 @@
+ 	/* keep in cache until the device is fully initialized */
+ 	regcache_cache_only(regmap, true);
+ 	tas_dev->regmap = regmap;
+-	return tas_init(tas_dev);
++	ret = tas_init(tas_dev);
++	if (ret)
++		return ret;
++
++	/* Already attached before probe: no further status update will come */
++	if (peripheral->status == SDW_SLAVE_ATTACHED)
++		return tas_update_status(peripheral, SDW_SLAVE_ATTACHED);
++
++	return 0;
+ }
+ 
+ static void tas_sdw_remove(struct sdw_slave *peripheral)
+diff --git a/sound/soc/intel/common/soc-acpi-intel-ptl-match.c b/sound/soc/intel/common/soc-acpi-intel-ptl-match.c
+--- a/sound/soc/intel/common/soc-acpi-intel-ptl-match.c
++++ b/sound/soc/intel/common/soc-acpi-intel-ptl-match.c
+@@ -92,6 +92,14 @@
+ 	.group_id = 1,
+ };
+ 
++/* HP OmniBook Ultra 14: four amps in one aggregated group */
++static const struct snd_soc_acpi_endpoint tas2783_endpoints[] = {
++	{ .num = 0, .aggregated = 1, .group_position = 0, .group_id = 1 },
++	{ .num = 0, .aggregated = 1, .group_position = 1, .group_id = 1 },
++	{ .num = 0, .aggregated = 1, .group_position = 2, .group_id = 1 },
++	{ .num = 0, .aggregated = 1, .group_position = 3, .group_id = 1 },
++};
++
+ static const struct snd_soc_acpi_endpoint jack_dmic_endpoints[] = {
+ 	/* Jack Endpoint */
+ 	{
+@@ -184,6 +192,24 @@
+ 	}
+ };
+ 
++#define TAS2783_ADR(link, unique, n) {				\
++	.adr = 0x0102000001ull | ((u64)(link) << 48) |		\
++	       ((u64)(unique) << 40),					\
++	.num_endpoints = 1,						\
++	.endpoints = &tas2783_endpoints[(n) - 1],				\
++	.name_prefix = "tas2783-" #n,				\
++}
++
++static const struct snd_soc_acpi_adr_device hp_omnibook_tas2783_l1_adr[] = {
++	TAS2783_ADR(1, 0x3A, 1),
++	TAS2783_ADR(1, 0x3D, 2),
++};
++
++static const struct snd_soc_acpi_adr_device hp_omnibook_tas2783_l2_adr[] = {
++	TAS2783_ADR(2, 0x39, 3),
++	TAS2783_ADR(2, 0x3C, 4),
++};
++
+ static const struct snd_soc_acpi_adr_device rt711_sdca_0_adr[] = {
+ 	{
+ 		.adr = 0x000030025D071101ull,
+@@ -343,6 +369,16 @@
+ 	{}
+ };
+ 
++static const struct snd_soc_acpi_link_adr hp_omnibook_tas2783_rt712[] = {
++	{ .mask = BIT(1), .num_adr = ARRAY_SIZE(hp_omnibook_tas2783_l1_adr),
++	  .adr_d = hp_omnibook_tas2783_l1_adr },
++	{ .mask = BIT(2), .num_adr = ARRAY_SIZE(hp_omnibook_tas2783_l2_adr),
++	  .adr_d = hp_omnibook_tas2783_l2_adr },
++	{ .mask = BIT(3), .num_adr = ARRAY_SIZE(rt712_vb_3_group1_adr),
++	  .adr_d = rt712_vb_3_group1_adr },
++	{}
++};
++
+ static const struct snd_soc_acpi_link_adr ptl_sdw_rt713_vb_l2_rt1320_l13[] = {
+ 	{
+ 		.mask = BIT(2),
+@@ -466,6 +502,14 @@
+ 	},
+ 	{
+ 		.link_mask = BIT(1) | BIT(2) | BIT(3),
++		.links = hp_omnibook_tas2783_rt712,
++		.drv_name = "sof_sdw",
++		.machine_check = snd_soc_acpi_intel_sdca_is_device_rt712_vb,
++		.sof_tplg_filename = "sof-ptl-rt712-l3-tas2783-l2-dummy.tplg",
++		.get_function_tplg_files = sof_sdw_get_tplg_files,
++	},
++	{
++		.link_mask = BIT(1) | BIT(2) | BIT(3),
+ 		.links = ptl_sdw_rt713_vb_l2_rt1320_l13,
+ 		.drv_name = "sof_sdw",
+ 		.machine_check = snd_soc_acpi_intel_sdca_is_device_rt712_vb,

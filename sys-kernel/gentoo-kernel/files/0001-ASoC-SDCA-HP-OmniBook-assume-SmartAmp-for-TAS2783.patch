@@ -1,0 +1,25 @@
+diff --git a/sound/soc/sdca/sdca_functions.c b/sound/soc/sdca/sdca_functions.c
+--- a/sound/soc/sdca/sdca_functions.c
++++ b/sound/soc/sdca/sdca_functions.c
+@@ -12,6 +12,7 @@
+ #include <linux/cleanup.h>
+ #include <linux/device.h>
+ #include <linux/dev_printk.h>
++#include <linux/dmi.h>
+ #include <linux/module.h>
+ #include <linux/property.h>
+ #include <linux/soundwire/sdw.h>
+@@ -134,6 +135,13 @@
+ 
+ 	fwnode_handle_put(control5);
+ 
++	/* HP OmniBook Ultra 14 firmware omits the DisCo constant for its TAS2783s */
++	if (ret < 0 && slave->id.mfg_id == 0x0102 && slave->id.part_id == 0x0000 &&
++	    dmi_match(DMI_SYS_VENDOR, "HP") && dmi_match(DMI_BOARD_NAME, "8EB4")) {
++		function_type = SDCA_FUNCTION_TYPE_SMART_AMP;
++		ret = 0;
++	}
++
+ 	if (ret < 0) {
+ 		dev_err(dev, "function type only supported as DisCo constant\n");
+ 		return ret;

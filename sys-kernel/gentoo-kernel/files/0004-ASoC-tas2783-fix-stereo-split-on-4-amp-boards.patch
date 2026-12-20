@@ -1,0 +1,48 @@
+From: Upstream backport <upstream@kernel.org>
+Subject: [PATCH] ASoC: tas2783-sdw: only split stereo stream when no SDCA function data on single-link 2-amp boards
+
+Backport of upstream commits f42fbd560cd8, 5310547c148b, and 29993a4d8c8d
+to Linux 7.3.
+
+In 7.3, tas_sdw_hw_params() unconditionally overrides port_config.ch_mask
+to BIT(0) or BIT(1) based on the component name prefix. On boards where
+SDCA SmartAmp function data is parsed (sa_func_data != NULL) or on 4-amp
+multi-link boards (num_codecs != 2 || num_cpus != 1) such as the HP
+OmniBook Ultra 14 (8EB4), this breaks stereo channel routing.
+
+Only apply the single-channel split when sa_func_data is NULL and two
+amps share a single SoundWire link; keep the full mask otherwise.
+
+---
+ sound/soc/codecs/tas2783-sdw.c | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/sound/soc/codecs/tas2783-sdw.c b/sound/soc/codecs/tas2783-sdw.c
+--- a/sound/soc/codecs/tas2783-sdw.c
++++ b/sound/soc/codecs/tas2783-sdw.c
+@@ -1017,13 +1017,19 @@
+ 	 * from the amp's position in the codec order of the DAI link, which
+ 	 * on these boards matches the prefix numbering.
+ 	 */
+-	if (substream->stream == SNDRV_PCM_STREAM_PLAYBACK &&
+-	    params_channels(params) == 2 && component->name_prefix) {
++	if (!tas_dev->sa_func_data &&
++	    substream->stream == SNDRV_PCM_STREAM_PLAYBACK &&
++	    params_channels(params) == 2 &&
++	    snd_soc_substream_to_rtd(substream)->dai_link->num_codecs == 2 &&
++	    snd_soc_substream_to_rtd(substream)->dai_link->num_cpus == 1 &&
++	    component->name_prefix) {
+ 		const char *idx_str = strrchr(component->name_prefix, '-');
+ 		unsigned long idx;
+ 
+-		if (idx_str && !kstrtoul(idx_str + 1, 10, &idx) && idx)
++		if (idx_str && !kstrtoul(idx_str + 1, 10, &idx) && idx) {
+ 			port_config.ch_mask = (idx & 1) ? BIT(0) : BIT(1);
++			stream_config.ch_count = 1;
++		}
+ 	}
+ 
+ 	/* port 1 for playback */
+
+-- 
+2.51.0
