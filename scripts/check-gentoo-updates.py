@@ -29,19 +29,27 @@ def find_outdated_packages() -> list[tuple[str, str, str, str]]:
         if not ov_visible:
             continue
 
+        up_visible_all = portagedb.xmatch("match-visible", f"{cp}::{UPSTREAM}")
+        if not up_visible_all:
+            continue
+
         ov_by_slot: dict[str, list[str]] = {}
         for cpv in ov_visible:
             slot = portagedb.aux_get(cpv, ["SLOT"], myrepo=OVERLAY)[0].split("/", 1)[0]
             ov_by_slot.setdefault(slot, []).append(cpv)
 
-        for slot, ov_cpvs in sorted(ov_by_slot.items()):
-            ov_best = portage.best(ov_cpvs)
-            up_visible = portagedb.xmatch("match-visible", f"{cp}:{slot}::{UPSTREAM}")
+        up_by_slot: dict[str, list[str]] = {}
+        for cpv in up_visible_all:
+            slot = portagedb.aux_get(cpv, ["SLOT"], myrepo=UPSTREAM)[0].split("/", 1)[0]
+            up_by_slot.setdefault(slot, []).append(cpv)
 
-            if not up_visible:
+        for slot, ov_cpvs in sorted(ov_by_slot.items()):
+            up_cpvs = up_by_slot.get(slot)
+            if not up_cpvs:
                 continue
 
-            up_best = portage.best(up_visible)
+            ov_best = portage.best(ov_cpvs)
+            up_best = portage.best(up_cpvs)
             ov_parts = pkgsplit(ov_best)
             up_parts = pkgsplit(up_best)
 
@@ -50,6 +58,22 @@ def find_outdated_packages() -> list[tuple[str, str, str, str]]:
 
             if pkgcmp(ov_parts, up_parts) < 0:
                 outdated.append((cp, slot, ov_best, up_best))
+
+        ov_overall_best = portage.best(ov_visible)
+        up_overall_best = portage.best(up_visible_all)
+        up_overall_slot = portagedb.aux_get(
+            up_overall_best, ["SLOT"], myrepo=UPSTREAM
+        )[0].split("/", 1)[0]
+
+        if up_overall_slot not in ov_by_slot:
+            ov_parts = pkgsplit(ov_overall_best)
+            up_parts = pkgsplit(up_overall_best)
+            if (
+                ov_parts is not None
+                and up_parts is not None
+                and pkgcmp(ov_parts, up_parts) < 0
+            ):
+                outdated.append((cp, up_overall_slot, ov_overall_best, up_overall_best))
 
     return outdated
 
