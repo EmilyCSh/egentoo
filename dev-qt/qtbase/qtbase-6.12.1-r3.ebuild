@@ -9,7 +9,7 @@ inherit flag-o-matic qt6-build toolchain-funcs
 DESCRIPTION="Cross-platform application development framework"
 
 if [[ ${QT6_BUILD_TYPE} == release ]]; then
-	KEYWORDS="amd64 arm arm64 ~hppa ~loong ~ppc ppc64 ~riscv x86"
+	KEYWORDS="amd64 arm arm64 ~hppa ~loong ppc ppc64 ~riscv x86"
 fi
 
 declare -gA QT6_IUSE=(
@@ -190,6 +190,8 @@ PATCHES=(
 	"${FILESDIR}"/${PN}-6.11.3-skip-gentoo-chainload.patch
 	"${FILESDIR}"/${PN}-6.11.3-QTBUG-152241.patch
 	"${FILESDIR}"/${PN}-6.12.1-QTBUG-151991.patch
+	"${FILESDIR}"/${PN}-6.12.1-CVE-2026-124632.patch
+	"${FILESDIR}"/${PN}-6.12.1-CVE-2026-124650.patch
 	"${FILESDIR}"/egentoo-fix-libcpp-crash.patch
 )
 
@@ -237,6 +239,7 @@ src_configure() {
 
 		-DQT_UNITY_BUILD=ON # ~30% faster build, affects other dev-qt/* too
 
+		-DQT_EMBED_TOOLCHAIN_COMPILER=OFF
 		-DQT_FEATURE_force_system_libs=ON
 		-DQT_FEATURE_relocatable=OFF #927691
 		$(qt_feature ssl openssl)
